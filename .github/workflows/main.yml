@@ -8,7 +8,7 @@ on:
 jobs:
   CloudPC:
     runs-on: windows-latest
-    timeout-minutes: 120
+    timeout-minutes: 360
 
     steps:
       - name: Configure Core
@@ -195,7 +195,12 @@ jobs:
           & .\deviceinstaller64.exe enableidd 1 2>&1 | Out-Null
 
           Start-Sleep -Seconds 3
-
+          
+      - name: Install Software
+        run: |
+          winget source update
+          winget install --id AutoHotkey.AutoHotkey  --exact --source winget --accept-source-agreements --accept-package-agreements
+          
       - name: Install & Connect Tailscale
         run: |
           $tsUrl = "https://pkgs.tailscale.com/stable/tailscale-setup-1.82.0-amd64.msi"
@@ -251,7 +256,7 @@ jobs:
           
       - name: Maintain Active Runner Loop
         run: |
-          $totalSeconds   = 7140
+          $totalSeconds   = 21000
           $elapsedSeconds = 0
 
           while ($elapsedSeconds -lt$totalSeconds) {
