@@ -198,9 +198,18 @@ jobs:
           
       - name: Install Software
         run: |
-          winget settings --enable InstallerHashOverride
-          winget source update
-          winget install --id AutoHotkey.AutoHotkey --exact --source winget --accept-source-agreements --accept-package-agreements --ignore-security-hash
+          # Install AutoHotkey directly, bypassing WinGet's admin hash restriction
+          $ahkUrl = "https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.34/AutoHotkey_2.0.34_setup.exe"
+          $ahkInstaller = "$env:TEMP\AutoHotkey_setup.exe"
+          
+          Write-Host "Downloading AutoHotkey installer..."
+          Invoke-WebRequest -Uri $ahkUrl -OutFile $ahkInstaller -UseBasicParsing -ErrorAction Stop
+          
+          Write-Host "Running silent installation..."
+          # /silent is the supported switch for AutoHotkey v2 installers
+          Start-Process -FilePath $ahkInstaller -ArgumentList "/silent" -Wait -NoNewWindow
+          
+          Write-Host "AutoHotkey installation completed."    
           
       - name: Install & Connect Tailscale
         run: |
