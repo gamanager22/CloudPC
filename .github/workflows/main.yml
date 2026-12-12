@@ -196,23 +196,10 @@ jobs:
 
           Start-Sleep -Seconds 3
           
-      - name: Install AutoHotkey
-        shell: pwsh
+      - name: Install Software
         run: |
-          $url = "https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.34/AutoHotkey_2.0.34_setup.exe"
-          $installer = "$env:TEMP\AutoHotkey_Setup.exe"
-      
-          Invoke-WebRequest -Uri $url -OutFile $installer
-      
-          Start-Process -FilePath $installer `
-            -ArgumentList "/S" `
-            -Wait
-      
-          if (!(Test-Path "${env:ProgramFiles}\AutoHotkey\v2\AutoHotkey64.exe")) {
-            throw "AutoHotkey installation failed!"
-          }
-      
-          Write-Host "AutoHotkey installed successfully!"
+          winget source update
+          winget install --id AutoHotkey.AutoHotkey --exact --source winget --accept-source-agreements --accept-package-agreements --ignore-security-hash
           
       - name: Install & Connect Tailscale
         run: |
